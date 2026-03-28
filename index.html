@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有迹可循 - 生活记录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fecaca 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        .header p { color: #b45309; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.8);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .stat-card h3 { font-size: 2em; color: #d97706; }
+        .stat-card p { color: #78716c; font-size: 0.9em; }
+        .btn {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245,158,11,0.4);
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: scale(1.05); }
+        .btn-primary {
+            display: block;
+            width: 100%;
+            margin: 20px 0;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal h2 {
+            color: #92400e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #57534e;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 15px;
+            background: #f5f5f4;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .radio-group input[type="radio"] { display: none; }
+        .radio-group input[type="radio"]:checked + span {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: -8px -15px;
+        }
+        .events-list { margin-top: 30px; }
+        .event-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        .event-card.milestone {
+            border-left: 4px solid #f59e0b;
+            background: linear-gradient(90deg, rgba(245,158,11,0.1), rgba(255,255,255,0.9));
+        }
+        .event-date {
+            color: #a8a29e;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+        .event-title {
+            font-size: 1.2em;
+            color: #44403c;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .event-desc {
+            color: #78716c;
+            line-height: 1.6;
+        }
+        .event-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 10px;
+        }
+        .type-work { background: #dbeafe; color: #1e40af; }
+        .type-life { background: #fce7f3; color: #9d174d; }
+        .type-study { background: #d1fae5; color: #065f46; }
+        .type-health { background: #fee2e2; color: #991b1b; }
+        .type-emotion { background: #f3e8ff; color: #6b21a8; }
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+        .milestone-badge {
+            position: absolute;
+            top: 15px;
+            right: 80px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a8a29e;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-group .btn { flex: 1; }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ 有迹可循</h1>
+            <p>记录生活点滴，见证成长轨迹</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="totalCount">0</h3>
+                <p>总记录</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="milestoneCount">0</h3>
+                <p>里程碑</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="daysCount">0</h3>
+                <p>记录天数</p>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="openModal()">+ 记录新时刻</button>
+
+        <div class="events-list" id="eventsList"></div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2>📝 记录新时刻</h2>
+            <form id="eventForm" onsubmit="saveEvent(event)">
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="eventTitle" placeholder="今天发生了什么？" required>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="eventDesc" placeholder="详细描述一下..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="type" value="work" checked> <span>工作</span></label>
+                        <label><input type="radio" name="type" value="life"> <span>生活</span></label>
+                        <label><input type="radio" name="type" value="study"> <span>学习</span></label>
+                        <label><input type="radio" name="type" value="health"> <span>健康</span></label>
+                        <label><input type="radio" name="type" value="emotion"> <span>情感</span></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="isMilestone"> 
+                        标记为重要里程碑 🏆
+                    </label>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn">保存记录</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let events = JSON.parse(localStorage.getItem('traceable_events') || '[]');
+        document.getElementById('eventDate').valueAsDate = new Date();
+
+        function renderEvents() {
+            const listEl = document.getElementById('eventsList');
+            document.getElementById('totalCount').textContent = events.length;
+            document.getElementById('milestoneCount').textContent = events.filter(e => e.isMilestone).length;
+            document.getElementById('daysCount').textContent = new Set(events.map(e => e.date)).size;
+
+            if (events.length === 0) {
+                listEl.innerHTML = '<div class="empty-state"><p>还没有记录，点击上方按钮开始记录你的第一个时刻吧！</p></div>';
+                return;
+            }
+
+            const sorted = [...events].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            listEl.innerHTML = sorted.map(event => `
+                <div class="event-card ${event.isMilestone ? 'milestone' : ''}">
+                    ${event.isMilestone ? '<span class="milestone-badge">🏆 里程碑</span>' : ''}
+                    <button class="delete-btn" onclick="deleteEvent('${event.id}')">删除</button>
+                    <div class="event-date">${formatDate(event.date)}</div>
+                    <div class="event-title">${escapeHtml(event.title)}</div>
+                    ${event.description ? `<div class="event-desc">${escapeHtml(event.description)}</div>` : ''}
+                    <span class="event-type type-${event.type}">${getTypeLabel(event.type)}</span>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            if (date.toDateString() === today.toDateString()) return '今天';
+            if (date.toDateString() === yesterday.toDateString()) return '昨天';
+            return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+        }
+
+        function getTypeLabel(type) {
+            const labels = { work: '工作', life: '生活', study: '学习', health: '健康', emotion: '情感' };
+            return labels[type] || type;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function openModal() {
+            document.getElementById('modal').classList.add('active');
+            document.getElementById('eventTitle').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventDate').valueAsDate = new Date();
+        }
+
+        function saveEvent(e) {
+            e.preventDefault();
+            const event = {
+                id: Date.now().toString(),
+                date: document.getElementById('eventDate').value,
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDesc').value,
+                type: document.querySelector('input[name="type"]:checked').value,
+                isMilestone: document.getElementById('isMilestone').checked
+            };
+            events.push(event);
+            localStorage.setItem('traceable_events', JSON.stringify(events));
+            closeModal();
+            renderEvents();
+        }
+
+        function deleteEvent(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                events = events.filter(e => e.id !== id);
+                localStorage.setItem('traceable_events', JSON.stringify(events));
+                renderEvents();
+            }
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        renderEvents();
+    </script>
+</body>
+</html>
